@@ -2,9 +2,6 @@ name: Build Android APK (DetailFlow Studio Demo)
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - feature/phase-1-demo
 
 jobs:
   build-android-apk:
