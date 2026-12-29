@@ -119,7 +119,7 @@ export function WorkBoardPage() {
       </div>
 
       {/* Stage Filter Pills */}
-      <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+      <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible">
         <button
           type="button"
           onClick={() => handleFilterChange('all')}

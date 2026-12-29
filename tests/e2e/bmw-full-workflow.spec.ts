@@ -105,7 +105,9 @@ test.describe('DetailFlow Studio Phase 1 — Full BMW 320i & Core Flows', () => 
     const bmwReminder = page.locator('article', { hasText: '34 BMW 320' }).first()
     await expect(bmwReminder).toBeVisible()
     await bmwReminder.getByRole('button', { name: /WhatsApp Mesajı Hazırla/i }).click()
-    await expect(page.getByText(/Click-to-Chat \(wa\.me\)/i)).toBeVisible()
+    const waLink = page.getByRole('link', { name: /WhatsApp Sohbetini Aç \(wa\.me\)/i })
+    await expect(waLink).toBeVisible()
+    await expect(waLink).toHaveAttribute('href', /https:\/\/wa\.me\/905334128820\?text=/)
     await page.getByRole('button', { name: /Gönderildi Olarak Onayla/i }).click()
     await expect(bmwReminder.getByText('Gönderildi Onaylandı')).toBeVisible()
 
