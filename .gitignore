@@ -1,0 +1,33 @@
+# Environment files & secrets (never commit secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+*.secret
+.secrets/
+
+# Local backend / Supabase temporary state
+supabase/.temp/
+.supabase/
+
+# Dependencies & builds (for upcoming phases)
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.log
+
+# Test & coverage outputs
+coverage/
+playwright-report/
+test-results/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
