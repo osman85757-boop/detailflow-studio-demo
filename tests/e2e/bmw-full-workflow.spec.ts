@@ -76,9 +76,10 @@ test.describe('DetailFlow Studio Phase 1 — Full BMW 320i & Core Flows', () => 
     await page.getByRole('button', { name: 'Kalite Kontrole Al' }).click()
     await page.getByRole('button', { name: 'Teslime Hazır Yap' }).click()
 
-    // Add customer-visible process photo
+    // Add customer-visible process photo via staged batch modal
     await page.getByRole('button', { name: /Süreç Fotoğrafı Ekle/i }).click()
     await page.getByRole('button', { name: /Seramik Final Parlaklık/i }).click()
+    await page.getByTestId('commit-staged-photos').click()
     await expect(page.getByText(/Seramik Final Parlaklık/i).first()).toBeVisible()
 
     // 11. Open Live Tracking (/t/:token) and verify stage + photo + NO internal notes leaked

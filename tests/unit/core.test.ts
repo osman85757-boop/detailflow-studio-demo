@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { describeCameraError } from '@/core/media/imageProcessor'
 import {
   formatPlateDisplay,
   isValidTurkishPlate,
@@ -73,5 +74,14 @@ describe('Role permission guards', () => {
     expect(canApproveAppointments('technician')).toBe(false)
     expect(canIssueWarranty('technician')).toBe(false)
     expect(canIssueWarranty('owner')).toBe(true)
+  })
+})
+
+describe('Camera error localization and HTTPS guidance', () => {
+  it('explains insecure HTTP context, permission denial, and missing camera clearly in Turkish', () => {
+    expect(describeCameraError(null, false)).toContain('HTTPS')
+    expect(describeCameraError({ name: 'NotAllowedError' }, true)).toContain('Kamera izni reddedildi')
+    expect(describeCameraError({ name: 'NotFoundError' }, true)).toContain('kamera bulunamadı')
+    expect(describeCameraError({ name: 'NotReadableError' }, true)).toContain('başka bir uygulama')
   })
 })

@@ -145,6 +145,16 @@ export interface DemoStoreContextValue {
       sizeKb?: number
     },
   ) => MediaAsset
+  addWorkOrderPhotos: (
+    workOrderId: string,
+    photos: {
+      label: string
+      category: MediaCategory
+      visibility: MediaVisibility
+      previewUrl: string
+      sizeKb?: number
+    }[],
+  ) => MediaAsset[]
   togglePhotoCustomerVisibility: (mediaId: string) => void
   addDamagePin: (pin: Omit<DamagePin, 'id' | 'createdAt'>) => DamagePin
   updateWorkOrderInternalNotes: (workOrderId: string, notes: string) => void
@@ -570,9 +580,15 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     },
 
     addWorkOrderPhoto: (workOrderId, photo) => {
+      const [created] = value.addWorkOrderPhotos(workOrderId, [photo])
+      return created!
+    },
+
+    addWorkOrderPhotos: (workOrderId, photos) => {
+      if (photos.length === 0) return []
       const wo = state.workOrders.find((w) => w.id === workOrderId)
       const now = new Date().toISOString()
-      const asset: MediaAsset = {
+      const assets: MediaAsset[] = photos.map((photo) => ({
         id: makeId('med'),
         workOrderId,
         vehicleId: wo?.vehicleId,
@@ -585,10 +601,31 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
         isEvidenceLocked: photo.category.startsWith('intake_'),
         exifStripped: true,
         sizeKb: photo.sizeKb ?? 210,
-      }
+      }))
+
+      const customerVisibleCount = assets.filter(
+        (a) => a.visibility === 'customer_tracking',
+      ).length
+      const addedStorageMb = Math.round(
+        assets.reduce((acc, m) => acc + m.sizeKb, 0) / 1024,
+      )
+
+      const summary =
+        assets.length === 1
+          ? customerVisibleCount > 0
+            ? `Yeni süreç fotoğrafı paylaşıldı: ${assets[0]!.label}`
+            : `Atölye içi fotoğraf kaydı eklendi: ${assets[0]!.label}`
+          : customerVisibleCount > 0
+            ? `${assets.length} yeni süreç fotoğrafı eklendi (${customerVisibleCount} müşteri takibine açık).`
+            : `${assets.length} atölye içi fotoğraf kaydı eklendi.`
+
       setState((prev) => ({
         ...prev,
-        mediaAssets: [asset, ...prev.mediaAssets],
+        organization: {
+          ...prev.organization,
+          storageUsedMb: prev.organization.storageUsedMb + Math.max(1, addedStorageMb),
+        },
+        mediaAssets: [...assets, ...prev.mediaAssets],
         events: [
           {
             id: makeId('evt'),
@@ -596,16 +633,13 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
             eventType: 'photo_added',
             actorName: activeStaffName,
             actorType: 'staff',
-            publicSummary:
-              photo.visibility === 'customer_tracking'
-                ? `Yeni süreç fotoğrafı paylaşıldı: ${photo.label}`
-                : `Atölye içi fotoğraf kaydı eklendi: ${photo.label}`,
+            publicSummary: summary,
             createdAt: now,
           },
           ...prev.events,
         ],
       }))
-      return asset
+      return assets
     },
 
     togglePhotoCustomerVisibility: (mediaId) =>

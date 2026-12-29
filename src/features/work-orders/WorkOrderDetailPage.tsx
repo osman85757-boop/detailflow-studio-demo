@@ -39,7 +39,7 @@ export function WorkOrderDetailPage() {
     state,
     advanceWorkOrderStage,
     changeWorkOrderStatus,
-    addWorkOrderPhoto,
+    addWorkOrderPhotos,
     togglePhotoCustomerVisibility,
     addDamagePin,
     updateWorkOrderInternalNotes,
@@ -559,15 +559,18 @@ export function WorkOrderDetailPage() {
         open={cameraOpen}
         defaultLabel="Süreç Fotoğrafı — Uygulama Aşaması"
         onClose={() => setCameraOpen(false)}
-        onPhotoReady={(payload) => {
-          const added = addWorkOrderPhoto(workOrder.id, {
-            label: payload.label,
-            category: 'process',
-            visibility: newPhotoVisibleToCustomer ? 'customer_tracking' : 'internal_only',
-            previewUrl: payload.previewUrl,
-            sizeKb: payload.sizeKb,
-          })
-          setSelectedMediaId(added.id)
+        onPhotosReady={(payloads) => {
+          const added = addWorkOrderPhotos(
+            workOrder.id,
+            payloads.map((payload) => ({
+              label: payload.label,
+              category: 'process' as const,
+              visibility: newPhotoVisibleToCustomer ? 'customer_tracking' : 'internal_only',
+              previewUrl: payload.previewUrl,
+              sizeKb: payload.sizeKb,
+            })),
+          )
+          if (added[0]) setSelectedMediaId(added[0].id)
         }}
       />
 

@@ -14,7 +14,10 @@ import {
   Trash2,
   UserPlus,
 } from 'lucide-react'
-import { CameraCaptureModal } from '@/components/shared/CameraCaptureModal'
+import {
+  CameraCaptureModal,
+  type CapturedPhotoPayload,
+} from '@/components/shared/CameraCaptureModal'
 import { PhotoAnnotator } from '@/components/shared/PhotoAnnotator'
 import { PlateBadge } from '@/components/shared/PlateBadge'
 import { WhatsAppPreviewModal } from '@/components/shared/WhatsAppPreviewModal'
@@ -222,16 +225,17 @@ export function IntakeWizardPage() {
     setShowNewVehicleForm(false)
   }
 
-  const handleAddDraftPhoto = (payload: { label: string; previewUrl: string; sizeKb: number }) => {
-    const newPhoto: DraftPhoto = {
-      id: `draft-med-${Math.random().toString(36).slice(2, 8)}`,
+  const handleAddDraftPhotos = (payloads: CapturedPhotoPayload[]) => {
+    if (payloads.length === 0) return
+    const batch: DraftPhoto[] = payloads.map((payload, idx) => ({
+      id: `draft-med-${Date.now().toString(36)}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
       label: payload.label,
       category: cameraDefaultCategory,
       previewUrl: payload.previewUrl,
       sizeKb: payload.sizeKb,
-    }
-    setPhotos((prev) => [...prev, newPhoto])
-    setActivePhotoId(newPhoto.id)
+    }))
+    setPhotos((prev) => [...prev, ...batch])
+    setActivePhotoId(batch[batch.length - 1]!.id)
   }
 
   const handleQuickAddPresetPhoto = (preset: (typeof ANGLE_PRESETS)[number]) => {
@@ -789,9 +793,11 @@ export function IntakeWizardPage() {
         <section className="space-y-4 rounded-2xl border border-[#2A303C] bg-[#171A21] p-4">
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-bold text-white">Kabul Fotoğrafları & Hasar İşaretleme</h2>
+              <h2 className="text-base font-bold text-white">
+                Kabul Fotoğrafları & Hasar İşaretleme ({photos.length})
+              </h2>
               <p className="text-xs text-slate-400">
-                Fotoğraf çekin/ekleyin, ardından mevcut çizik veya göçüğü fotoğraf üstüne dokunarak işaretleyin.
+                Galeriden toplu seçin veya canlı kamerayla art arda çekin; ardından fotoğraf üstüne dokunarak hasar işaretleyin.
               </p>
             </div>
             <button
@@ -982,7 +988,7 @@ export function IntakeWizardPage() {
         open={cameraModalOpen}
         defaultLabel={cameraDefaultLabel}
         onClose={() => setCameraModalOpen(false)}
-        onPhotoReady={handleAddDraftPhoto}
+        onPhotosReady={handleAddDraftPhotos}
       />
 
       {createdWorkOrder && selectedCustomer && selectedVehicle && (
